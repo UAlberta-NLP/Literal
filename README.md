@@ -17,3 +17,29 @@ This repository will be updated by the date of publication to include:
 - **Dataset Pipeline:** Automated parsing scripts to construct the 7,668-verse parallel corpus from the primary sources (Targum and JHUBC), along with our lexicon construction scripts. *(Note: Due to upstream licensing restrictions, raw biblical texts will not be redistributed directly.)*
 - **Evaluation:** Scripts to calculate Gamma and Spearman using human reference partial ordering, and to perform bootstrap significance tests.
 - **Comparison Systems:** Code to reproduce our comparison system implementations.
+
+## LLMs
+
+(This is true FROM within the LLM folder)
+```
+entailmenttest.py     # run one English version against one Greek text
+runall.py             # run all 17 versions with their source Greek text
+analyze.py            # summarize all results into one table
+prompts/              # prompt templates
+src/llmhelper.py      # LLM judge and helpers
+res/
+├── data/dataset.tsv  # the corpus
+├── results/          # one folder per task: entail/<ENG>_<GRK>.tsv, literal/<ENG>_<GRK>.tsv (+ .meta.json)
+└── logs/             # run logs go here
+tests/                # test suite (pytest)
+```
+
+Put all result files in `res/results/` — `analyze.py` picks up everything in that folder.
+
+## Usage
+
+```bash
+python entailmenttest.py -e ASV -g GRE_CRIT             # full run
+python entailmenttest.py -e ASV -g GRE_CRIT --limit 10  # quick test
+python analyze.py                                       # summarize results
+```

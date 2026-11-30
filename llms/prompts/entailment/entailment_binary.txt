@@ -1,0 +1,5 @@
+Premise: {premise}
+Hypothesis: {hypothesis}
+Determine if the premise entails the hypothesis.
+Answer with only one word: True or False.
+Answer:

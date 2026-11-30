@@ -1,0 +1,5 @@
+Source Sentence: {source_sentence}
+Target Sentence: {target_sentence}
+Determine if the target sentence is a literal translation of the source sentence.
+Answer with only one word: True or False.
+Answer:

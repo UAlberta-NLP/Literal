@@ -1,0 +1,6 @@
+*.pkl
+grc-en.tsv
+dataset.tsv
+*GRE_CRIT.tsv
+*GRE_RECE.tsv
+*GRE_MAJO.tsv
