@@ -15,7 +15,7 @@ Existing computational measures of literalness remain under-evaluated, largely d
 This repository will be updated by the date of publication to include:
 
 - **Metrics and Alignment:** Implementations of `MONO`, `CM`, `ENT`, and `DBAlign`.
-- **Dataset Pipeline:** Automated parsing scripts to construct the 7,668-verse parallel corpus from primary sources (Targum and JHUBC), along with lexicon construction scripts. *(Due to upstream licensing restrictions, raw biblical texts are not redistributed directly.)*
+- **Dictionary Pipeline:** Lexicon construction scripts for generating `dictionaries/grc-en.tsv`. *(Due to upstream licensing restrictions, raw biblical texts from Targum and JHUBC are not redistributed directly.)*
 - **Evaluation:** Scripts to compute Goodman–Kruskal's $\gamma$ and Spearman's $\rho$ against human reference rankings, and to run bootstrap significance tests.
 - **Comparison Systems:** Implementations for reproducing baseline and syntax-based comparison measures.
 
@@ -25,13 +25,15 @@ This repository will be updated by the date of publication to include:
 
 ```text
 .
-├── dataset.tsv                      # Constructed 7,668-verse parallel corpus (generated locally)
+├── dataset/
+│   ├── constructdataset.py          # Parse Targum and JHUBC sources into dataset.tsv
+│   └── dataset.tsv                  # Constructed 7,668-verse parallel corpus (generated locally)
 ├── dictionaries/
 │   └── grc-en.tsv                   # Generated Greek–English lexicon
 ├── evaluation/
 │   └── eval_rankings.py             # Gamma and Spearman rank correlation evaluation
 ├── example/
-│   ├── goldmatrixtransitive.tsv     # Expert reference partial ordering
+│   ├── goldmatrixtransitive.tsv     # Expert reference pairwise partial ordering
 │   └── runexperiment.py             # Main experiment runner across all 17 translations
 ├── llms/                            # LLM entailment (ENT) and literalness baseline pipeline
 │   ├── analyze.py                   # Summarize LLM result files into a single table
@@ -64,8 +66,14 @@ This repository will be updated by the date of publication to include:
 
 ## Data and Dictionary Setup
 
-### 1. Data Generation *(TODO)*
-> Parsing scripts for building the 7,668-verse parallel corpus (`dataset.tsv`) from Targum (`GRE_CRIT`, `GRE_MAJO`, `GRE_RECE`) and JHUBC sources will be added here prior to publication.
+### 1. Data Generation
+Once the Targum and JHUBC corpora have been obtained from their respective creators, run `constructdataset.py` to parse and construct `dataset/dataset.tsv`:
+
+```bash
+cd dataset
+python constructdataset.py --targum-dir <TARGUM_DIR> --jhu-dir <JHUBC_DIR>
+cd ..
+```
 
 ### 2. Dictionary Generation *(TODO)*
 > Construction scripts for generating `dictionaries/grc-en.tsv` will be added here prior to publication.
@@ -74,7 +82,7 @@ This repository will be updated by the date of publication to include:
 
 ## Replicating Experiments
 
-Once `dataset.tsv` and `dictionaries/grc-en.tsv` are in place in the repository root, run the pipeline in two steps:
+Once `dataset/dataset.tsv` and `dictionaries/grc-en.tsv` are in place, run the pipeline in two steps:
 
 ### Step 1: Generate LLM Outputs (`ENT` & LLM Baseline)
 The `ENT` and composite metrics, as well as the direct LLM baseline, depend on verse-level LLM judgments. Generate those first from inside `llms/`:
@@ -96,7 +104,7 @@ Return to the repository root and run the main experiment script:
 
 ```bash
 cd ..
-python example/runexperiment.py --dictionary dictionaries/grc-en.tsv
+python example/runexperiment.py --dictionary dictionaries/grc-en.tsv --dataset dataset/dataset.tsv
 ```
 
 This computes scores across all 17 translations and prints a tab-separated summary table with per-version scores, induced rankings, Goodman–Kruskal's $\gamma$, and Spearman's $\rho$ for all baselines, comparison systems, and proposed metrics.

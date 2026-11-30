@@ -5,3 +5,5 @@ dataset.tsv
 *GRE_RECE.tsv
 *GRE_MAJO.tsv
 *.pyc
+commonsetverses_match.txt
+find-mapping-out-1.tsv
