@@ -84,18 +84,18 @@ def _make_averager(name, measure_fn, pass_version=False):
     return wrapper
 
 
-get_average_length_words = _make_averager("length_words", comparisons.length_word_baseline)
-get_average_length_chars = _make_averager("length_chars", comparisons.length_char_baseline)
-get_average_entbin = _make_averager("entbin", measures.entbin, pass_version=True)
-get_average_cm = _make_averager("cm", measures.get_literalness_cm)
+get_average_length_words = _make_averager("LengthWord", comparisons.length_word_baseline)
+get_average_length_chars = _make_averager("LengthChar", comparisons.length_char_baseline)
+get_average_entbin = _make_averager("ENT", measures.entbin, pass_version=True)
+get_average_cm = _make_averager("CM", measures.get_literalness_cm)
 get_average_composite = _make_averager("composite", measures.composite, pass_version=True)
-get_average_lwc = _make_averager("lwc", comparisons.lwc)
-get_average_nwc = _make_averager("nwc", comparisons.nwc)
-get_average_lac = _make_averager("lac", comparisons.lac)
-get_average_nac = _make_averager("nac", comparisons.nac)
-get_average_asw = _make_averager("asw", comparisons.asw)
-get_average_tmt = _make_averager("tmt", comparisons.tmt)
-get_average_our_literalness = _make_averager("our_literalness", measures.get_literalness_mono)
+get_average_lwc = _make_averager("LWD", comparisons.lwc)
+get_average_nwc = _make_averager("NWD", comparisons.nwc)
+get_average_lac = _make_averager("LAD", comparisons.lac)
+get_average_nac = _make_averager("NAD", comparisons.nac)
+get_average_asw = _make_averager("USW", comparisons.asw)
+get_average_tmt = _make_averager("NM", comparisons.tmt)
+get_average_our_literalness = _make_averager("MONO", measures.get_literalness_mono)
 
 
 def parse_args():
@@ -104,6 +104,12 @@ def parse_args():
         "--dictionary",
         type=str,
         default="dictionaries/grc-en.tsv",
+        help="Path to the Dictionary file.",
+    )
+    parser.add_argument(
+        "--dataset",
+        type=str,
+        default="dataset.tsv",
         help="Path to the Dictionary file.",
     )
     return parser.parse_args()
@@ -168,7 +174,7 @@ def main():
 
     for idx, (func, al, alargs) in enumerate(all_funcs, start=1):
         progress_prefix = f"FUNCTION: {idx}/{len(all_funcs)} {func.__name__} ALIGNER: {al}\t"
-        ranking, scores = get_ranking_based_on(func, "dataset.tsv", al, progress_prefix, alargs, args)
+        ranking, scores = get_ranking_based_on(func, args.dataset, al, progress_prefix, alargs, args)
 
         assert len(ranking) == len(scores)
         measure_name = func.__name__.replace("get_average_", "")

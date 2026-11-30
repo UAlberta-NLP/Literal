@@ -1,6 +1,6 @@
 # Quantifying Literal Translation via Lexical Alignment and Monotonicity
 
-This repository is for the paper **Quantifying Literal Translation via Lexical Alignment and Monotonicity**.
+Code and evaluation benchmarks for the paper **Quantifying Literal Translation via Lexical Alignment and Monotonicity**.
 
 ---
 
@@ -13,33 +13,96 @@ Existing computational measures of literalness remain under-evaluated, largely d
 ## Release Status
 
 This repository will be updated by the date of publication to include:
+
 - **Metrics and Alignment:** Implementations of `MONO`, `CM`, `ENT`, and `DBAlign`.
-- **Dataset Pipeline:** Automated parsing scripts to construct the 7,668-verse parallel corpus from the primary sources (Targum and JHUBC), along with our lexicon construction scripts. *(Note: Due to upstream licensing restrictions, raw biblical texts will not be redistributed directly.)*
-- **Evaluation:** Scripts to calculate Gamma and Spearman using human reference partial ordering, and to perform bootstrap significance tests.
-- **Comparison Systems:** Code to reproduce our comparison system implementations.
+- **Dataset Pipeline:** Automated parsing scripts to construct the 7,668-verse parallel corpus from primary sources (Targum and JHUBC), along with lexicon construction scripts. *(Due to upstream licensing restrictions, raw biblical texts are not redistributed directly.)*
+- **Evaluation:** Scripts to compute Goodman–Kruskal's $\gamma$ and Spearman's $\rho$ against human reference rankings, and to run bootstrap significance tests.
+- **Comparison Systems:** Implementations for reproducing baseline and syntax-based comparison measures.
 
-## LLMs
+---
 
-(This is true FROM within the LLM folder)
+## Repository Structure
+
+```text
+.
+├── dataset.tsv                      # Constructed 7,668-verse parallel corpus (generated locally)
+├── dictionaries/
+│   └── grc-en.tsv                   # Generated Greek–English lexicon
+├── evaluation/
+│   └── eval_rankings.py             # Gamma and Spearman rank correlation evaluation
+├── example/
+│   ├── goldmatrixtransitive.tsv     # Expert reference partial ordering
+│   └── runexperiment.py             # Main experiment runner across all 17 translations
+├── llms/                            # LLM entailment (ENT) and literalness baseline pipeline
+│   ├── analyze.py                   # Summarize LLM result files into a single table
+│   ├── entailmenttest.py            # Evaluate a single English–Greek translation pair
+│   ├── runall.py                    # Run all 17 translations against their paired Greek texts
+│   ├── prompts/
+│   │   ├── entailment/
+│   │   │   └── entailment_binary.txt
+│   │   └── literal/
+│   │       └── literal_binary.txt
+│   ├── res/
+│   │   └── results/
+│   │       ├── entail/              # Populated by runall.py (<ENG>_<GRK>.tsv)
+│   │       └── literal/             # Populated by runall.py --task literal (<ENG>_<GRK>.tsv)
+│   └── src/
+│       └── llmhelper.py             # LLM judge and helper utilities
+├── pickles/                         # Alignment, parse, and tokenization caches
+├── res/
+│   └── WList.pm                     # Function word lists
+└── src/
+    ├── align_utils.py               # Alignment helpers
+    ├── comparisonmeasures.py        # Baseline and syntax-based comparison measures
+    ├── literalnessmeasures.py       # MONO, CM, ENT, and COMPOSITE metrics
+    ├── stanza_helpers.py            # Stanza dependency parsing wrappers
+    ├── transliterate.py             # Greek–Latin transliteration utilities
+    └── utils.py                     # Shared text, dictionary, and caching utilities
 ```
-entailmenttest.py     # run one English version against one Greek text
-runall.py             # run all 17 versions with their source Greek text
-analyze.py            # summarize all results into one table
-prompts/              # prompt templates
-src/llmhelper.py      # LLM judge and helpers
-res/
-├── data/dataset.tsv  # the corpus
-├── results/          # one folder per task: entail/<ENG>_<GRK>.tsv, literal/<ENG>_<GRK>.tsv (+ .meta.json)
-└── logs/             # run logs go here
-tests/                # test suite (pytest)
-```
 
-Put all result files in `res/results/` — `analyze.py` picks up everything in that folder.
+---
 
-## Usage
+## Data and Dictionary Setup
+
+### 1. Data Generation *(TODO)*
+> Parsing scripts for building the 7,668-verse parallel corpus (`dataset.tsv`) from Targum (`GRE_CRIT`, `GRE_MAJO`, `GRE_RECE`) and JHUBC sources will be added here prior to publication.
+
+### 2. Dictionary Generation *(TODO)*
+> Construction scripts for generating `dictionaries/grc-en.tsv` will be added here prior to publication.
+
+---
+
+## Replicating Experiments
+
+Once `dataset.tsv` and `dictionaries/grc-en.tsv` are in place in the repository root, run the pipeline in two steps:
+
+### Step 1: Generate LLM Outputs (`ENT` & LLM Baseline)
+The `ENT` and composite metrics, as well as the direct LLM baseline, depend on verse-level LLM judgments. Generate those first from inside `llms/`:
 
 ```bash
-python entailmenttest.py -e ASV -g GRE_CRIT             # full run
-python entailmenttest.py -e ASV -g GRE_CRIT --limit 10  # quick test
-python analyze.py                                       # summarize results
+cd llms
+python runall.py                 # Writes ENT outputs to llms/res/results/entail/
+python runall.py --task literal  # Writes LLM baseline outputs to llms/res/results/literal/
 ```
+
+To inspect a standalone summary table of all outputs in `llms/res/results/`:
+
+```bash
+python analyze.py
+```
+
+### Step 2: Run All Metrics and Evaluations
+Return to the repository root and run the main experiment script:
+
+```bash
+cd ..
+python example/runexperiment.py --dictionary dictionaries/grc-en.tsv
+```
+
+This computes scores across all 17 translations and prints a tab-separated summary table with per-version scores, induced rankings, Goodman–Kruskal's $\gamma$, and Spearman's $\rho$ for all baselines, comparison systems, and proposed metrics.
+
+---
+
+## Citation
+
+Citation details will be added upon publication.
