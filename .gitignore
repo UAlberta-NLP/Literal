@@ -1,5 +1,6 @@
 *.pkl
 grc-en.tsv
+grc-en-new.tsv
 dataset.tsv
 *GRE_CRIT.tsv
 *GRE_RECE.tsv
@@ -7,3 +8,4 @@ dataset.tsv
 *.pyc
 commonsetverses_match.txt
 find-mapping-out-1.tsv
+babelnet_conf.yml

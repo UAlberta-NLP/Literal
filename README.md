@@ -12,11 +12,12 @@ Existing computational measures of literalness remain under-evaluated, largely d
 
 ## Release Status
 
-This repository will be updated by the date of publication to include:
+*(Due to upstream licensing restrictions, raw biblical texts from Targum and JHUBC are not redistributed directly.)*
+
+This repository will be further updated by the date of publication to include:
 
 - **Metrics and Alignment:** Implementations of `MONO`, `CM`, `ENT`, and `DBAlign`.
-- **Dictionary Pipeline:** Lexicon construction scripts for generating `dictionaries/grc-en.tsv`. *(Due to upstream licensing restrictions, raw biblical texts from Targum and JHUBC are not redistributed directly.)*
-- **Evaluation:** Scripts to compute Goodman–Kruskal's $\gamma$ and Spearman's $\rho$ against human reference rankings, and to run bootstrap significance tests.
+- **Evaluation:** Bootstrap significance testing scripts alongside Goodman–Kruskal's $\gamma$ and Spearman's $\rho$ evaluation.
 - **Comparison Systems:** Implementations for reproducing baseline and syntax-based comparison measures.
 
 ---
@@ -29,11 +30,13 @@ This repository will be updated by the date of publication to include:
 │   ├── constructdataset.py          # Parse Targum and JHUBC sources into dataset.tsv
 │   └── dataset.tsv                  # Constructed 7,668-verse parallel corpus (generated locally)
 ├── dictionaries/
+│   ├── constructdictionary.py       # Build grc-en.tsv from STEPBible, Dickinson Core List, and BabelNet
 │   └── grc-en.tsv                   # Generated Greek–English lexicon
 ├── evaluation/
 │   └── eval_rankings.py             # Gamma and Spearman rank correlation evaluation
 ├── example/
 │   ├── goldmatrixtransitive.tsv     # Expert reference pairwise partial ordering
+│   ├── exampleassessments.py        # Example usages of each literalness measure
 │   └── runexperiment.py             # Main experiment runner across all 17 translations
 ├── llms/                            # LLM entailment (ENT) and literalness baseline pipeline
 │   ├── analyze.py                   # Summarize LLM result files into a single table
@@ -75,8 +78,22 @@ python constructdataset.py --targum-dir <TARGUM_DIR> --jhu-dir <JHUBC_DIR>
 cd ..
 ```
 
-### 2. Dictionary Generation *(TODO)*
-> Construction scripts for generating `dictionaries/grc-en.tsv` will be added here prior to publication.
+### 2. Dictionary Generation
+The Greek–English lexicon combines three lexical resources:
+
+- [Dickinson College Commentaries Greek Core List](https://dcc.dickinson.edu/greek-core-list) (downloaded as CSV)
+- [STEPBible-Data](https://github.com/STEPBible/STEPBible-Data) (cloned repository containing `Lexicons/TBESG.tsv`)
+- [BabelNet](https://babelnet.org/) (installed and configured in your Python environment)
+
+Once `dataset/dataset.tsv` has been generated and the prerequisites above are in place, build `dictionaries/grc-en.tsv` from the repository root:
+
+```bash
+python dictionaries/constructdictionary.py \
+  --step-dir <STEPBIBLE_DIR> \
+  --core-list <CORE_LIST_CSV> \
+  --dataset dataset/dataset.tsv \
+  --output dictionaries/grc-en.tsv
+```
 
 ---
 
