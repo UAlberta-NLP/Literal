@@ -58,10 +58,17 @@ def load_core_list(core_list_path: Path, eng_to_greek) -> None:
 
 def load_step_lexicon(step_dir: Path, eng_to_greek) -> None:
     """Populate English -> Greek mappings from STEPBible's TBESG.tsv lexicon."""
-    tbesg_path = step_dir if step_dir.is_file() else step_dir / "Lexicons" / "TBESG.tsv"
-    df = pd.read_csv(tbesg_path, sep="\t")
+    tbesg_path = step_dir if step_dir.is_file() else step_dir / "Lexicons" / "TBESG - Translators Brief lexicon of Extended Strongs for Greek - STEPBible.org CC BY.txt"
+    header_row = 0
+    with open(tbesg_path, encoding="utf-8") as f:
+        for idx, line in enumerate(f):
+            if line.startswith("eStrong	dStrong	uStrong	Greek"):
+                header_row = idx
+                break
+    df = pd.read_csv(tbesg_path, sep="\t", skiprows=header_row)
 
     for _, row in df.iterrows():
+        
         greek_raw = str(row["Greek"]) if pd.notnull(row["Greek"]) else ""
         english_raw = str(row["Gloss"]) if pd.notnull(row["Gloss"]) else ""
 
