@@ -278,6 +278,11 @@ def is_content_word(tok, lem, pos, lang):
             return False
         else:
             return True
+    elif lang == 'fr':
+        if POS_MAPPING[pos] == 'x':
+            return False
+        else:
+            return True
     
     assert False
 

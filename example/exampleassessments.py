@@ -1,35 +1,41 @@
-import argparse
-import csv
 import sys
-import time
 from pathlib import Path
-
-import pandas as pd
-from tqdm import tqdm
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-import src.comparisonmeasures as comparisons
 import src.literalnessmeasures as measures
 import src.utils as utils
-from evaluation.eval_rankings import get_gamma, get_spearman
 
+
+DEFAULT_DB_ALIGN_ARGS = {
+    "batch_spacy": False,
+    "cognates": True,
+    "transliteration": True,
+    "cognate_dictionary": True,
+    "lemmatization_provided": False,
+    "writing": False,
+    "src_only": False,
+}
 
 def main():
-    print("OK")
-    eng_sent = 'The dog chased the cat.'
-    fre_sent ='Le chat était poursuivi par le chien.'
+    eng_sent = 'Green, grass is'
+    fre_sent = "l'herbe est verte"
     dict_path = 'dictionaries/en-fr-sample.tsv'
+    aligner = 'db'
+    
     mono_score = measures.get_literalness_mono(eng_sent, fre_sent, None,
                                                dict_path, 'en', 'fr',
-                                               'None', aligner, aligner_arguments,
+                                               'None', aligner, DEFAULT_DB_ALIGN_ARGS,
                                                False,
-                                               utils.hash_dict(aligner_arguments))
+                                               utils.hash_dict(DEFAULT_DB_ALIGN_ARGS))
     cm_score = measures.get_literalness_cm(eng_sent, fre_sent, None,
                                                dict_path, 'en', 'fr',
-                                               'None', aligner, aligner_arguments,
+                                               'None', aligner, DEFAULT_DB_ALIGN_ARGS,
                                                False,
-                                               utils.hash_dict(aligner_arguments))
+                                               utils.hash_dict(DEFAULT_DB_ALIGN_ARGS))
+    print("Consider Sentence Pair:", eng_sent, fre_sent)
+    print("Sentence pair achieves a MONO score of", mono_score)
+    print("Sentence pair achieves a CM score of", cm_score)
 
 if __name__ == "__main__":
     main()
