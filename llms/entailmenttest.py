@@ -10,7 +10,7 @@ from tqdm import tqdm
 from pathlib import Path
 
 parent = Path(__file__).resolve().parent.parent
-DATASET_PATH = parent / "dataset.tsv"
+DATASET_PATH = parent / "dataset/dataset.tsv"
 
 # Per-task output layout: label columns (RAW/parsed pairs) and file suffix.
 TASKS = {
@@ -386,10 +386,7 @@ def main():
             f.flush()
         for verse, eng, grk in tqdm(rows.itertuples(index=False), total=len(rows)):
 
-            if 'serpent?' in eng.lower():
-                print(eng)
-            else:
-                continue
+            
             # if verse in done:
             #     continue
             if args.task == "literal":

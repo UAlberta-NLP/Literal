@@ -352,7 +352,7 @@ def composite(source_sent, target_sent, index, dict_path, source_lang, target_la
     #     print(source_sent)
     # else:
     #     return -1
-    cm_score = get_literalness_cm_easy(source_sent, target_sent, index, dict_path, source_lang, target_lang, outf, ali, al_args, source_only, d_key, outwriting)
+    cm_score = get_literalness_cm(source_sent, target_sent, index, dict_path, source_lang, target_lang, outf, ali, al_args, source_only, d_key, outwriting)
     mono_score = get_literalness_mono(source_sent, target_sent, index, dict_path, source_lang, target_lang, outf, ali, al_args, source_only, d_key, outwriting)
    
     # print(cm_score, target_sent)
@@ -380,90 +380,6 @@ def composite(source_sent, target_sent, index, dict_path, source_lang, target_la
    
     return ans
 
-
-def get_literalness_cm_easy(source_sent, target_sent, index, dict_path, source_lang, target_lang, outf, ali, al_args, source_only, d_key, outwriting=False):
-    '''A variant of CM that doesn't actually require synonymy, it just assumes any aligned words are synonyms or are close enough.'''
-      
-    src = utils.make_tokens(source_sent, source_lang)
-    tgt = utils.make_tokens(target_sent, target_lang)
-
-   
-    
-    src_toks = [a['text'] for a in src]
-    tgt_toks = [a['text'] for a in tgt]
-    
-    src_lems = [a['lemma'] for a in src]
-    tgt_lems = [a['lemma'] for a in tgt]
-
-    source_sent_with_poses = source_sent
-    target_sent_with_poses = target_sent
-    
-   
-    aligns = utils.align_cachable(src_toks, tgt_toks, source_lang, target_lang, src_lems, tgt_lems, dict_path, ali, al_args)
-   
-    
-
-    src_to_tgt, tgt_to_src = precompute_alignment(aligns)
-    
-    valid, total = 0, 0
-    
-    # Process Source Tokens
-    for src_token in src:
-          if src_token['is_content'] and is_content_by_align(src_token, aligns, src, tgt, source_lang, target_lang):
-            if len(get_alignment(src_token, tgt, src_to_tgt, tgt_to_src)) > 0:
-                links = get_alignment(src_token, tgt, src_to_tgt, tgt_to_src)[0]['text']
-            else:
-                links = False
-            
-            total += 1
-            
-            # alignment = aligned_to(valid_aligns, src_token, tgt, 'src')
-            
-            if links:
-            
-                valid += 1
-                # print("MATCHED:", src_token['text'])
-                if outwriting:
-                    outf.write('\t'.join(['CM', str(index), src_token['text'], links, aligned_to(aligns, src_token, tgt, 'src'), source_sent_with_poses, target_sent_with_poses]) + '\n')
-                    
-            else:
-                # print("UNMATCHED:", src_token['text'])
-                if outwriting:
-                    outf.write('\t'.join(['CM', str(index), src_token['text'], links, aligned_to(aligns, src_token, tgt, 'src'), source_sent_with_poses, target_sent_with_poses]) + '\n')
-         
- 
-    # Process Target Tokens
-
-    if not source_only:
-        for tgt_token in tgt:
-          if tgt_token['is_content'] and is_content_by_align(tgt_token, aligns, src, tgt, source_lang, target_lang):
-
-
-            if len(get_alignment(src, tgt_token, src_to_tgt, tgt_to_src)) > 0:
-                links = get_alignment(src, tgt_token, src_to_tgt, tgt_to_src)[0]['text']
-            else:
-                links = False
-
-            total += 1
-           
-            # alignment = aligned_to(valid_aligns, tgt_token, src, 'tar')
-            
-            if links:
-                valid += 1
-                # print("MATCHED:", tgt_token['text'])
-                if outwriting:
-                    outf.write('\t'.join(['CM', str(index), tgt_token['text'], links, aligned_to(aligns, tgt_token, src, 'tar'), source_sent_with_poses, target_sent_with_poses]) + '\n')
-            else:
-                # print("UNMATCHED:", tgt_token['text'])
-                if outwriting:
-                    outf.write('\t'.join(['CM', str(index), tgt_token['text'], links, aligned_to(aligns, tgt_token, src, 'tar'), source_sent_with_poses, target_sent_with_poses]) + '\n')
-                
-               
-    if total == 0:
-        return 0
-
-    assert 0 <= valid / total <= 1
-    return valid / total
 
 def get_literalness_cm(source_sent, target_sent, index, dict_path, source_lang, target_lang, outf, ali, al_args, source_only, d_key, outwriting=False):
 
