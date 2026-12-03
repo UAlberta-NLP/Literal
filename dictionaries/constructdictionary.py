@@ -195,7 +195,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--output",
         type=Path,
-        default=Path("dictionaries/grc-en-new.tsv"),
+        default=Path("dictionaries/grc-en.tsv"),
         help="Output path for the generated Greek-English dictionary TSV.",
     )
     parser.add_argument(

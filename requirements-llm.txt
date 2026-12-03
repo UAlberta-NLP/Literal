@@ -1,0 +1,8 @@
+# LLM inference and result analysis (Python 3.10+).
+# Install PyTorch using the command for your CPU/CUDA platform if needed.
+numpy
+pandas
+tqdm
+transformers==5.13.0
+torch>=2.5
+accelerate

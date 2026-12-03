@@ -12,15 +12,56 @@ Existing computational measures of literalness remain under-evaluated, largely d
 
 ## Release Status
 
-*(Due to upstream licensing restrictions, raw biblical texts from Targum and JHUBC are not redistributed directly.)*
+The metric implementations and ranking evaluation are included. Bootstrap significance testing is still being added. Raw biblical texts from Targum and JHUBC are not redistributed because of upstream licensing restrictions; readers must obtain those corpora from their providers.
 
-This repository will be further updated by the date of publication to include:
+## Quick Start
 
-- **Metrics and Alignment:** Implementations of `MONO`, `CM`, `ENT`, and `DBAlign`.
-- **Evaluation:** Bootstrap significance testing scripts alongside Goodman–Kruskal's $\gamma$ and Spearman's $\rho$ evaluation.
-- **Comparison Systems:** Implementations for reproducing baseline and syntax-based comparison measures.
+The project uses separate environments because the BabelNet Python package used for dictionary construction requires Python 3.8, while the LLM workflow uses Transformers 5 and requires Python 3.10 or newer. Build the dictionary and run the metrics in `literal-core`; generate LLM judgments in `literal-llm`. The core experiment reads the LLM result files when those metrics are enabled.
 
----
+From the repository root, create and install the Python 3.8 core environment:
+
+```bash
+conda create -n literal-core python=3.8 pip -y
+conda activate literal-core
+python -m pip install -r requirements.txt
+```
+
+Install the NLP resources used by the metrics:
+
+```bash
+python -m spacy download en_core_web_lg
+python -m spacy download el_core_news_lg
+python -m spacy download fr_core_news_lg
+python -c "import stanza; stanza.download('en'); stanza.download('grc')"
+python -m nltk.downloader wordnet omw-1.4
+```
+
+Dictionary construction also requires BabelNet online access. Configure `babelnet_conf.yml` in the repository root (or set `BABELNET_CONF`) with your BabelNet API key, following the [BabelNet API instructions](https://pypi.org/project/babelnet/). Keep the key private and do not commit this config file.
+
+For LLM inference, create the separate Python 3.10 environment:
+
+```bash
+conda create -n literal-llm python=3.10 pip -y
+conda activate literal-llm
+python -m pip install -r requirements-llm.txt
+```
+
+The LLM scripts need a local Qwen checkpoint. Set `LITERALEVAL_MODEL` to its directory. For example, in PowerShell:
+
+```powershell
+$env:LITERALEVAL_MODEL = "C:\path\to\Qwen3.5-9B"
+```
+
+The full LLM workflow is compute-intensive and needs enough memory for the chosen checkpoint. PyTorch may need a platform-specific CPU or CUDA install; use the [PyTorch install selector](https://pytorch.org/get-started/locally/).
+
+To try the bundled French example without preparing the biblical corpora or Greek dictionary:
+
+```bash
+conda activate literal-core
+python example/exampleassessments.py
+```
+
+For the paper experiments, first obtain Targum and JHUBC from their respective providers, then follow the data, dictionary, and experiment steps below.
 
 ## Repository Structure
 
@@ -82,7 +123,7 @@ cd ..
 The Greek–English lexicon combines three lexical resources:
 
 - [Dickinson College Commentaries Greek Core List](https://dcc.dickinson.edu/greek-core-list) (downloaded as CSV)
-- [STEPBible-Data](https://github.com/STEPBible/STEPBible-Data) (cloned repository containing `Lexicons/TBESG.tsv`)
+- [STEPBible-Data](https://github.com/STEPBible/STEPBible-Data) (cloned repository containing `Lexicons/TBESG - Translators Brief lexicon of Extended Strongs for Greek - STEPBible.org CC BY.txt`; the script also accepts this file path directly)
 - [BabelNet](https://babelnet.org/) (installed and configured in your Python environment)
 
 Once `dataset/dataset.tsv` has been generated and the prerequisites above are in place, build `dictionaries/grc-en.tsv` from the repository root:
@@ -99,13 +140,14 @@ python dictionaries/constructdictionary.py \
 
 ## Replicating Experiments
 
-Once `dataset/dataset.tsv` and `dictionaries/grc-en.tsv` are in place, run the pipeline in two steps:
+Once `dataset/dataset.tsv` and `dictionaries/grc-en.tsv` are in place, generate LLM judgments in the Python 3.10 environment if you need `ENT` or the direct LLM baseline. Then switch back to the Python 3.8 environment for the main metric experiment.
 
 ### Step 1: Generate LLM Outputs (`ENT` & LLM Baseline)
 The `ENT` and composite metrics, as well as the direct LLM baseline, depend on verse-level LLM judgments. Generate those first from inside `llms/`:
 
 ```bash
 cd llms
+conda activate literal-llm
 python runall.py                 # Writes ENT outputs to llms/res/results/entail/
 python runall.py --task literal  # Writes LLM baseline outputs to llms/res/results/literal/
 ```
@@ -121,6 +163,7 @@ Return to the repository root and run the main experiment script:
 
 ```bash
 cd ..
+conda activate literal-core
 python example/runexperiment.py --dictionary dictionaries/grc-en.tsv --dataset dataset/dataset.tsv
 ```
 
@@ -130,4 +173,4 @@ This computes scores across all 17 translations and prints a tab-separated summa
 
 ## Citation
 
-Citation details will be added upon publication.
+The paper is not yet published. Complete citation details will be added when publication information is available.

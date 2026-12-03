@@ -387,8 +387,8 @@ def main():
         for verse, eng, grk in tqdm(rows.itertuples(index=False), total=len(rows)):
 
             
-            # if verse in done:
-            #     continue
+            if verse in done:
+                continue
             if args.task == "literal":
                 raw = literal_query(source_sentence=grk, target_sentence=eng)
                 record = [verse, eng, grk, raw, parse_true_false(raw)]

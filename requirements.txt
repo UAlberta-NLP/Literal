@@ -1,0 +1,17 @@
+# Core metrics and dictionary construction (Python 3.8; BabelNet API 1.2.0).
+# BabelNet 1.2.0 requires Python 3.8. Keep Transformers below v5 here because
+# SimAlign uses Transformers and this environment must remain Python 3.8 compatible.
+numpy
+typing-extensions
+tqdm
+spacy
+pandas
+scipy
+babelnet==1.2.0
+transformers<5
+torch
+stanza
+simalign==0.4
+sentencepiece
+cltk==1.1.6
+nltk
